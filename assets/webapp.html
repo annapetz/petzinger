@@ -1,0 +1,210 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tic-Tac-Toe</title>
+  <style>
+    :root {
+      --pink-light: #fbe7ef;
+      --pink-hover: #f6d5e4;
+      --pink-dark: #922653;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #f2f0e9;
+      color: #222b28;
+      font: 1rem system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 420px);
+      padding: clamp(16px, 6vw, 32px);
+      border: 1px solid #d8dcd4;
+      border-radius: 24px;
+      background: #fffefa;
+      text-align: center;
+      box-shadow: 0 12px 32px #222b2810;
+    }
+    h1 { margin: 0; font-size: clamp(2rem, 8vw, 3rem); letter-spacing: -.06em; }
+    .page-links { display: flex; justify-content: center; gap: 1rem; margin-bottom: 12px; }
+    .page-links a { color: var(--pink-dark); }
+    .rules { margin: 6px 0 24px; color: #505c55; }
+    .score, .board { display: grid; gap: 8px; }
+    .score { grid-template-columns: repeat(2, 1fr); }
+    .score div { padding: 10px; background: #edf1eb; border-radius: 12px; }
+    .score div:first-child { background: var(--pink-light); }
+    .score strong { display: block; font-size: 1.5rem; }
+    #status { min-height: 3em; margin: 16px 0 8px; }
+    .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    button { border-radius: 12px; font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #2456b6; outline-offset: 2px; }
+    .square {
+      aspect-ratio: 1;
+      border: 1px solid #cdd7cf;
+      background: #f4f6f1;
+      font-size: clamp(1.75rem, 9vw, 3rem);
+      font-weight: 750;
+      line-height: 1;
+    }
+    .square:not([aria-disabled="true"]):hover { background: var(--pink-hover); }
+    .square[aria-disabled="true"] { cursor: default; }
+    .square.x { color: #176047; }
+    .square.o { color: #983e32; }
+    .square.winning { background: #d8edc9; border-color: #659756; }
+    #next {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      border: 0;
+      background: var(--pink-dark);
+      color: white;
+      font-weight: 650;
+    }
+    #next:disabled { visibility: hidden; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="page-links" aria-label="Site navigation">
+      <a href="index.html">Home</a>
+      <a href="fromscratch.html">Rugby Page</a>
+    </nav>
+    <h1>Tic-Tac-Toe</h1>
+    <p class="rules">First to 5 round wins takes the match.</p>
+    <div class="score" aria-label="Score">
+      <div>You (X)<strong id="player-score">0</strong></div>
+      <div>Computer (O)<strong id="computer-score">0</strong></div>
+    </div>
+    <p id="status" role="status"></p>
+    <div class="board" role="group" aria-label="Tic-tac-toe board">
+      <button class="square" type="button"></button>
+      <button class="square" type="button"></button>
+      <button class="square" type="button"></button>
+      <button class="square" type="button"></button>
+      <button class="square" type="button"></button>
+      <button class="square" type="button"></button>
+      <button class="square" type="button"></button>
+      <button class="square" type="button"></button>
+      <button class="square" type="button"></button>
+    </div>
+    <button id="next" type="button" disabled>Next round</button>
+  </main>
+
+  <script>
+    const winningLines = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+    const positions = [
+      'Top left', 'Top middle', 'Top right',
+      'Middle left', 'Center', 'Middle right',
+      'Bottom left', 'Bottom middle', 'Bottom right'
+    ];
+    const squares = [...document.querySelectorAll('.square')];
+    const status = document.querySelector('#status');
+    const next = document.querySelector('#next');
+    const scores = { X: 0, O: 0 };
+    const scoreDisplays = {
+      X: document.querySelector('#player-score'),
+      O: document.querySelector('#computer-score')
+    };
+    const winsNeeded = 5;
+    let board;
+    let phase;
+
+    function renderBoard() {
+      squares.forEach((square, index) => {
+        const mark = board[index];
+        square.textContent = mark;
+        square.setAttribute('aria-label', positions[index] + ', ' + (mark || 'empty'));
+        square.setAttribute('aria-disabled', phase !== 'player' || Boolean(mark));
+        square.classList.toggle('x', mark === 'X');
+        square.classList.toggle('o', mark === 'O');
+      });
+    }
+
+    function startRound() {
+      board = Array(9).fill('');
+      phase = 'player';
+      squares.forEach(square => square.classList.remove('winning'));
+      status.textContent = 'Your turn. Select an empty square.';
+      next.textContent = 'Next round';
+      next.disabled = true;
+      renderBoard();
+    }
+
+    function playMove(index, mark) {
+      board[index] = mark;
+      const line = winningLines.find(indices => indices.every(i => board[i] === mark));
+
+      if (line) {
+        scores[mark]++;
+        scoreDisplays[mark].textContent = scores[mark];
+        line.forEach(i => squares[i].classList.add('winning'));
+        const winner = mark === 'X' ? 'You win' : 'Computer wins';
+        const matchOver = scores[mark] === winsNeeded;
+        phase = matchOver ? 'match-over' : 'round-over';
+        status.textContent = winner + (matchOver ? ' the match!' : ' the round!');
+      } else if (board.every(Boolean)) {
+        phase = 'round-over';
+        status.textContent = 'Draw. The score stays the same.';
+      } else {
+        phase = mark === 'X' ? 'computer' : 'player';
+        status.textContent = phase === 'computer'
+          ? 'Computer is choosing a square…'
+          : 'Your turn. Select an empty square.';
+      }
+
+      renderBoard();
+      if (phase === 'round-over' || phase === 'match-over') {
+        next.textContent = phase === 'match-over' ? 'Play again' : 'Next round';
+        next.disabled = false;
+      }
+    }
+
+    function chooseComputerMove() {
+      const emptySquares = board.flatMap((mark, index) => mark ? [] : [index]);
+      const findWinningMove = mark => emptySquares.find(index =>
+        winningLines.some(line => line.every(i => i === index || board[i] === mark))
+      );
+      const winOrBlock = findWinningMove('O') ?? findWinningMove('X');
+      if (winOrBlock !== undefined) return winOrBlock;
+      if (!board[4]) return 4;
+
+      const corners = [0, 2, 6, 8].filter(index => !board[index]);
+      const choices = corners.length ? corners : emptySquares;
+      return choices[Math.floor(Math.random() * choices.length)];
+    }
+
+    squares.forEach((square, index) => {
+      square.addEventListener('click', () => {
+        if (phase !== 'player' || board[index]) return;
+        playMove(index, 'X');
+        if (phase === 'computer') {
+          setTimeout(() => playMove(chooseComputerMove(), 'O'), 350);
+        }
+      });
+    });
+
+    next.addEventListener('click', () => {
+      if (phase === 'match-over') {
+        for (const mark of Object.keys(scores)) {
+          scores[mark] = 0;
+          scoreDisplays[mark].textContent = '0';
+        }
+      }
+      startRound();
+      squares[0].focus();
+    });
+
+    startRound();
+  </script>
+</body>
+</html>

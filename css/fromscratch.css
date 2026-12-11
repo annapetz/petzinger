@@ -1,0 +1,69 @@
+body {
+    margin: 0;
+    background: #f5f4ec;
+    color: #23312a;
+    font-family: system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.hero {
+    padding: 2rem max(1.25rem, calc((100% - 48rem) / 2));
+    background: #173e32;
+    color: #fff;
+}
+
+.hero nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.hero a { color: inherit; }
+
+h1 {
+    margin: 1rem 0 0;
+    font-size: clamp(3rem, 10vw, 6rem);
+    line-height: 1;
+}
+
+main {
+    max-width: 48rem;
+    margin: auto;
+    padding: 1rem 1.25rem 3rem;
+    display: grid;
+    gap: 1rem;
+}
+
+.rugby-photo {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.content-block {
+    padding: 1rem 1.25rem;
+    border: 1px solid #d5ddd4;
+    border-radius: 0.75rem;
+    background: #fffdf7;
+}
+
+.content-block h2 {
+    margin-top: 0;
+    color: #173e32;
+}
+
+.content-block > :last-child {
+    margin-bottom: 0;
+}
+
+.highlights {
+    background: #e6eee6;
+}
+
+.tableau-dashboard {
+    display: block;
+    width: 100%;
+    height: 48rem;
+    border: 0;
+}
